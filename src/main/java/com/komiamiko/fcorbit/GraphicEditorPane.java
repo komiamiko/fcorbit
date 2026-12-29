@@ -131,6 +131,17 @@ public class GraphicEditorPane extends JPanel implements KeyTracker {
 	public BitSet backupSel = new BitSet();
 	
 	public ActiveCommand command = new CommandNone(this);
+
+	private transient RenderLayer design, level, overlays;
+
+	@Override
+	public void removeNotify(){
+		if(design!=null)design.dispose();
+		if(level!=null)level.dispose();
+		if(overlays!=null)overlays.dispose();
+		design=level=overlays=null;
+		super.removeNotify();
+	}
 	
 	@Override
 	public BitSet getKeys(){
@@ -179,16 +190,17 @@ public class GraphicEditorPane extends JPanel implements KeyTracker {
 		double anchory = this.anchory;
 		boolean showWireframe = this.showWireframe;
 		boolean showGrid = this.showGrid;
-		// Make layers
-		RenderLayer design = new RenderLayer(3,width,height);
+		// Reuse the pixel buffers between frames and between level depths.
+		if(width<=0||height<=0)return;
+		design = RenderLayer.prepare(design,3,width,height);
 		design.translate(cx, cy);
 		design.scale(scale, scale);
 		design.translate(-anchorx, -anchory);
-		RenderLayer level = new RenderLayer(2,width,height);
+		level = RenderLayer.prepare(level,2,width,height);
 		level.translate(cx, cy);
 		level.scale(scale, scale);
 		level.translate(-anchorx, -anchory);
-		RenderLayer overlays = new RenderLayer(1,width,height);
+		overlays = RenderLayer.prepare(overlays,1,width,height);
 		overlays.translate(cx, cy);
 		overlays.scale(scale, scale);
 		overlays.translate(-anchorx, -anchory);
@@ -230,7 +242,7 @@ public class GraphicEditorPane extends JPanel implements KeyTracker {
 					// New layer
 					leveln=z;
 					level.renderTo(g);
-					level = new RenderLayer(2,width,height);
+					level = RenderLayer.prepare(level,2,width,height);
 					level.translate(cx, cy);
 					level.scale(scale, scale);
 					level.translate(-anchorx, -anchory);

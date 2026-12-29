@@ -7,6 +7,7 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.HashSet;
 
 import com.komiamiko.fcorbit.document.FCObj;
@@ -146,7 +147,8 @@ public class CommandNone implements ActiveCommand{
 
 	@Override
 	public void mouseMoved(MouseEvent e) {
-		// Selection preview
+		// Only the preview selection can change during a passive mouse move.
+		BitSet previous = (BitSet)view.objSel.clone();
 		view.restoreBackupSel();
 		boolean shift = view.keys.get(KeyEvent.VK_SHIFT);
 		int mx = e.getX(), my = e.getY();
@@ -162,7 +164,7 @@ public class CommandNone implements ActiveCommand{
 				view.objSel.set(line);
 			}
 		}
-		view.repaint();
+		if(!previous.equals(view.objSel))view.repaint();
 	}
 
 	@Override
